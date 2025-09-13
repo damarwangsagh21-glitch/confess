@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan dari Seseorang</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fce4ec;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #e91e63;
+            margin-bottom: 25px;
+        }
+
+        #show-message {
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        #show-message:hover {
+            background-color: #d81b60;
+            transform: translateY(-2px);
+        }
+
+        #confession-section {
+            display: none;
+            margin-top: 30px;
+            color: #333;
+            line-height: 1.6;
+            animation: fadeIn 1s ease-in-out;
+            min-height: 200px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .button-group {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-around;
+            display: none;
+        }
+
+        .response-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s ease;
+        }
+
+        .response-button:hover {
+            transform: translateY(-2px);
+        }
+
+        #accept-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #reject-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        #final-message {
+            margin-top: 20px;
+            font-weight: bold;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        /* efek jatuh */
+        .falling {
+            position: fixed;
+            top: -50px;
+            animation: fall linear forwards;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Aloo Aghisna, ada sesuatu yang mau aku bilang...</h1>
+        <button id="show-message">Klik di sini</button>
+
+        <div id="confession-section">
+            <div id="typed-text"></div>
+            <div class="button-group" id="button-group">
+                <button class="response-button" id="accept-btn">Terima</button>
+                <button class="response-button" id="reject-btn">Tolak</button>
+            </div>
+        </div>
+
+        <div id="final-message"></div>
+    </div>
+
+    <script>
+        const showMessageBtn = document.getElementById('show-message');
+        const confessionSection = document.getElementById('confession-section');
+        const typedText = document.getElementById('typed-text');
+        const buttonGroup = document.getElementById('button-group');
+        const acceptBtn = document.getElementById('accept-btn');
+        const rejectBtn = document.getElementById('reject-btn');
+        const finalMessage = document.getElementById('final-message');
+
+        const messages = [
+            "Halo cantik....",
+            "Mungkin ini terdengar aneh, tapi aku udah lama suka sama kamu ❤",
+            "Kalo ditanya apa alasannya aku bisa suka sama kamu, semua itu ga ada alasannya.",
+            "Mungkin kalo ada, karena kamu itu kamu, beda dari yang lain.",
+            "Kamu mau jadi pacarku ga?"
+        ];
+
+        function typeMessage(text, callback) {
+            let i = 0;
+            const interval = setInterval(() => {
+                typedText.innerHTML += text.charAt(i);
+                i++;
+                if (i === text.length) {
+                    clearInterval(interval);
+                    typedText.innerHTML += "<br><br>";
+                    if (callback) setTimeout(callback, 500);
+                }
+            }, 50);
+        }
+
+        function startTyping() {
+            let index = 0;
+            function next() {
+                if (index < messages.length) {
+                    typeMessage(messages[index], next);
+                    index++;
+                } else {
+                    buttonGroup.style.display = "flex";
+                }
+            }
+            next();
+        }
+
+        showMessageBtn.addEventListener('click', () => {
+            showMessageBtn.style.display = 'none';
+            confessionSection.style.display = 'block';
+            startTyping();
+        });
+
+        acceptBtn.addEventListener('click', () => {
+            confessionSection.style.display = 'none';
+            finalMessage.innerHTML = 'Terima kasih! Aku senang banget! ❤';
+        });
+
+        rejectBtn.addEventListener('click', () => {
+            confessionSection.style.display = 'none';
+            finalMessage.innerHTML = 'Yah... gapapa kok. Semoga kita tetap bisa berteman, ya. 🙂';
+        });
+
+        // fungsi bikin bunga/love jatuh
+        function createFalling() {
+            const element = document.createElement("div");
+            element.classList.add("falling");
+
+            // random pilih bunga atau love
+            const icons = ["🌸", "💖", "❤", "🌺", "💕"];
+            element.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+
+            element.style.left = Math.random() * window.innerWidth + "px";
+            element.style.animationDuration = (3 + Math.random() * 5) + "s";
+            element.style.fontSize = (20 + Math.random() * 25) + "px";
+
+            document.body.appendChild(element);
+
+            setTimeout(() => {
+                element.remove();
+            }, 8000);
+        }
+
+        setInterval(createFalling, 500); 
+    </script>
+
+</body>
+</html>
